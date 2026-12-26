@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from .forms import RegisterForm
-from .roles import role_name
+from .roles import can_review, is_admin, is_student, role_name
 
 
 def user_login(request):
@@ -40,7 +40,13 @@ def user_logout(request):
 
 @login_required
 def dashboard(request):
-    return render(request, 'accounts/dashboard.html', {'user': request.user})
+    user = request.user
+    return render(request, 'accounts/dashboard.html', {
+        'role': role_name(user),
+        'show_student': is_student(user),
+        'show_reviewer': can_review(user),
+        'show_admin': is_admin(user),
+    })
 
 
 @login_required

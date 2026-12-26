@@ -1,11 +1,31 @@
 {% extends "accounts/base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-    <h2>Dashboard</h2>
+    <h2>{{ role }} Dashboard</h2>
     <p><strong>Username:</strong> {{ user.username }}</p>
     <p><strong>Student ID:</strong> {{ user.student_id|default:"-" }}</p>
     <p><strong>Faculty:</strong> {{ user.faculty|default:"-" }}</p>
-    <p><strong>Role:</strong>
-        {% for group in user.groups.all %}{{ group.name }} {% empty %}No role assigned{% endfor %}</p>
-    <p><a href="{% url 'lecturer_dashboard' %}">Lecturer Dashboard</a> | <a href="{% url 'logout' %}">Log out</a></p>
+    <p><strong>Role:</strong> {{ role }}</p>
+
+    {% if show_student %}
+        <div class="widget">
+            <h3>My Requests</h3>
+            <p>Your internship applications and their status.</p>
+        </div>
+    {% endif %}
+    {% if show_reviewer %}
+        <div class="widget">
+            <h3>Review Queue</h3>
+            <p><a href="{% url 'lecturer_dashboard' %}">Open the review queue</a></p>
+        </div>
+    {% endif %}
+    {% if show_admin %}
+        <div class="widget">
+            <h3>User Controls</h3>
+            <p><a href="{% url 'admin:accounts_customuser_changelist' %}">Manage users</a> |
+               <a href="{% url 'admin:auth_group_changelist' %}">Manage roles</a></p>
+        </div>
+    {% endif %}
+
+    <p><a href="{% url 'profile' %}">My Profile</a> | <a href="{% url 'logout' %}">Log out</a></p>
 {% endblock %}
