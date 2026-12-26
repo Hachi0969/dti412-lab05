@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import Group
 
-from .models import CustomUser
+from .models import CustomUser, InternshipRequest
 
 
 class RegisterForm(UserCreationForm):
@@ -25,3 +25,9 @@ class RegisterForm(UserCreationForm):
         if commit:  # public sign-up only ever creates students
             user.groups.add(Group.objects.get_or_create(name='Student')[0])
         return user
+
+
+class InternshipRequestForm(forms.ModelForm):
+    class Meta:
+        model = InternshipRequest
+        fields = ('company_name', 'position')

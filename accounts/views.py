@@ -1,10 +1,13 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from .forms import RegisterForm
+from django.http import Http404
+from .forms import InternshipRequestForm, RegisterForm
+from .models import InternshipRequest
 from .roles import can_review, is_admin, is_student, role_name
 
 
@@ -46,6 +49,7 @@ def dashboard(request):
         'show_student': is_student(user),
         'show_reviewer': can_review(user),
         'show_admin': is_admin(user),
+        'my_requests': user.internship_requests.all(),
     })
 
 
@@ -55,8 +59,38 @@ def profile(request):
 
 
 @login_required
+def create_request(request):
+    if not is_student(request.user):
+        raise PermissionDenied
+    form = InternshipRequestForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        internship = form.save(commit=False)
+        internship.student = request.user  # never taken from the form
+        internship.save()
+        messages.success(request, "Internship request submitted.")
+        return redirect('dashboard')
+    return render(request, 'accounts/request_form.html', {'form': form})
+
+
+@login_required
 def lecturer_dashboard(request):
-    # Check if user belongs to 'Lecturer' group or is superuser
-    if not (request.user.groups.filter(name='Lecturer').exists() or request.user.is_superuser):
+    # Lecturers and admins only
+    if not can_review(request.user):
         raise PermissionDenied  # Triggers 403 Forbidden Response
-    return render(request, 'accounts/lecturer_dashboard.html')
+    requests = InternshipRequest.objects.select_related('student')
+    return render(request, 'accounts/lecturer_dashboard.html', {'requests': requests})
+
+
+@require_POST
+@login_required
+def review_request(request, pk, decision):
+    if not can_review(request.user):
+        raise PermissionDenied
+    status = {'approve': 'APPROVED', 'reject': 'REJECTED'}.get(decision)
+    if status is None:
+        raise Http404
+    internship = get_object_or_404(InternshipRequest, pk=pk, status='PENDING')
+    internship.status = status
+    internship.save(update_fields=['status'])
+    messages.success(request, f"Request from {internship.student.username} {status.lower()}.")
+    return redirect('lecturer_dashboard')

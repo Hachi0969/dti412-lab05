@@ -10,7 +10,15 @@
     {% if show_student %}
         <div class="widget">
             <h3>My Requests</h3>
-            <p>Your internship applications and their status.</p>
+            <table>
+                <tr><th>Company</th><th>Position</th><th>Status</th></tr>
+                {% for item in my_requests %}
+                    <tr><td>{{ item.company_name }}</td><td>{{ item.position }}</td><td>{{ item.get_status_display }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="3">No requests yet.</td></tr>
+                {% endfor %}
+            </table>
+            <p><a href="{% url 'create_request' %}">New internship request</a></p>
         </div>
     {% endif %}
     {% if show_reviewer %}
