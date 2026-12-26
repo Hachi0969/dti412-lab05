@@ -4,6 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from .forms import RegisterForm
 from .roles import role_name
 
 
@@ -20,6 +21,15 @@ def user_login(request):
     else:
         form = AuthenticationForm()
     return render(request, 'accounts/login.html', {'form': form})
+
+
+def register(request):
+    form = RegisterForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, "Account created. Please log in.")
+        return redirect('login')
+    return render(request, 'accounts/register.html', {'form': form})
 
 
 def user_logout(request):
