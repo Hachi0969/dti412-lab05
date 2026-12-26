@@ -4,6 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from .roles import role_name
 
 
 def user_login(request):
@@ -30,6 +31,11 @@ def user_logout(request):
 @login_required
 def dashboard(request):
     return render(request, 'accounts/dashboard.html', {'user': request.user})
+
+
+@login_required
+def profile(request):
+    return render(request, 'accounts/profile.html', {'role': role_name(request.user)})
 
 
 @login_required
